@@ -271,6 +271,10 @@ export const projects: Project[] = [
       {
         label: "> github",
         href: "https://github.com/khalilAmustafa/Abyss-of-the-Loss"
+      },
+       {
+        label: "> play the game",
+        href: "https://khalilamustafa.github.io/Abyss-of-the-Loss/"
       }
     ]
   }
