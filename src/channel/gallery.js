@@ -1,5 +1,5 @@
 import { escapeHtml as e } from '../core/dom.js';
-import { createMotion,advanceSpring,moveWheel,dragMotion,snapMotion } from './motion.js';
+import { createMotion,advanceSpring,moveWheel,dragMotion,snapMotion,wrapIndex,loopDistance } from './motion.js';
 
 export function tapeMarkup(project){
  const image=project.media.find(m=>m.type!=='video'&&m.ready);
@@ -8,7 +8,8 @@ export function tapeMarkup(project){
 export function createGallery({mount,projects,onSelect,onOpen,onIndex,reducedMotion}){
  mount.innerHTML=`<div class="collection-hint"><button data-project-index aria-label="Project index">All projects ↗</button></div><div class="collection-stage" tabindex="0" role="group" aria-label="Project collection. Use arrow keys to browse, Enter to open."><div class="collection-camera">${projects.map((p,i)=>`<button class="project-tape" data-project="${p.id}" data-index="${i}" aria-label="${i===0?'View case study:':'Select'} ${e(p.title)}" tabindex="-1">${tapeMarkup(p)}</button>`).join('')}</div><div class="collection-shadow" aria-hidden="true"></div></div><div class="collection-caption"><span class="collection-number">01 / ${String(projects.length).padStart(2,'0')}</span><h1></h1><p></p><button class="collection-open">View case study →</button></div><div class="collection-controls"><button data-collection-prev aria-label="Previous project">←</button><div class="collection-markers">${projects.map((p,i)=>`<button data-marker="${i}" aria-label="Select ${e(p.title)}" aria-pressed="${i===0}"><i></i></button>`).join('')}</div><button data-collection-next aria-label="Next project">→</button></div>`;
  const stage=mount.querySelector('.collection-stage'),cards=[...mount.querySelectorAll('.project-tape')],camera=mount.querySelector('.collection-camera');
- let motion=createMotion(0,projects.length-1),raf=0,previous=0,selected=-1,active=true,disposed=false,pointer=null,snapTimer;
+ const count=projects.length;
+ let motion={...createMotion(0,count-1),loop:true},raf=0,previous=0,selected=-1,active=true,disposed=false,pointer=null,snapTimer;
  const transforms=cards.map(card=>({visible:null,transform:null}));
  const markers=mount.querySelector('.collection-markers'),markerButtons=[...markers.querySelectorAll('[data-marker]')];
  const prevButton=mount.querySelector('[data-collection-prev]'),nextButton=mount.querySelector('[data-collection-next]');
@@ -23,7 +24,7 @@ export function createGallery({mount,projects,onSelect,onOpen,onIndex,reducedMot
  function draw(){
   const {cardWidth,slot}=geometry;
   cards.forEach((card,i)=>{
-   const d=i-motion.value,abs=Math.abs(d),visible=abs<3.25;
+   const d=loopDistance(i,motion.value,count),abs=Math.abs(d),visible=abs<3.25;
    const prior=transforms[i];
    if(prior.visible!==visible){prior.visible=visible;card.style.visibility=visible?'visible':'hidden';card.style.pointerEvents=visible?'auto':'none';card.style.willChange=visible?'transform':'auto';if(!visible)card.style.opacity='0';}
    if(!visible)return;
@@ -31,23 +32,25 @@ export function createGallery({mount,projects,onSelect,onOpen,onIndex,reducedMot
    if(prior.transform!==transform){prior.transform=transform;card.style.transform=transform;}
    card.style.opacity=String(Math.max(.15,1-abs*.19));card.style.zIndex=String(50-Math.round(abs*10));
   });
-  const index=Math.max(0,Math.min(projects.length-1,Math.round(motion.value)));
+  const index=wrapIndex(Math.round(motion.value),count);
   if(selected!==index){selected=index;const p=projects[index];mount.querySelector('.collection-caption h1').textContent=p.title;mount.querySelector('.collection-caption p').textContent=p.line;mount.querySelector('.collection-number').textContent=`${String(index+1).padStart(2,'0')} / ${String(projects.length).padStart(2,'0')}`;mount.querySelectorAll('[data-marker]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));cards.forEach((c,i)=>{c.setAttribute('aria-current',String(i===index));c.setAttribute('aria-label',`${i===index?'View case study:':'Select'} ${projects[i].title}`);c.tabIndex=i===index?0:-1;});onSelect(index);
    const marker=markerButtons[index];if(marker)markers.scrollLeft=marker.offsetLeft-markers.clientWidth/2+marker.offsetWidth/2;
-   prevButton.disabled=index===0;nextButton.disabled=index===projects.length-1;
+   prevButton.disabled=count<2;nextButton.disabled=count<2;
   }
  }
- function tick(time){raf=0;if(disposed||!active||document.hidden)return;const dt=previous?(time-previous)/1000:1/60;previous=time;if(!pointer)motion=advanceSpring(motion,dt);draw();if(Math.abs(motion.target-motion.value)>.0001||Math.abs(motion.velocity)>.001)wake();}
+ function tick(time){raf=0;if(disposed||!active||document.hidden)return;const dt=previous?(time-previous)/1000:1/60;previous=time;if(!pointer)motion=advanceSpring(motion,dt);const moving=Math.abs(motion.target-motion.value)>.0001||Math.abs(motion.velocity)>.001;if(!moving&&!pointer){const offset=Math.floor(motion.target/count)*count;motion={...motion,value:motion.target-offset,target:motion.target-offset,velocity:0};}draw();if(moving)wake();}
  function wake(){if(active&&!raf&&!disposed){previous=performance.now();raf=requestAnimationFrame(tick);}}
- function select(index,{immediate=false}={}){clearTimeout(snapTimer);const value=Math.max(0,Math.min(projects.length-1,index));motion=immediate||reducedMotion.matches?dragMotion(motion,value):{...motion,target:value,direction:0};draw();wake();}
+ function goTo(value,immediate=false){clearTimeout(snapTimer);motion=immediate||reducedMotion.matches?dragMotion(motion,value):{...motion,target:value,direction:0};draw();wake();}
+ function select(index,{immediate=false}={}){const value=wrapIndex(index,count);goTo(immediate?value:motion.value+loopDistance(value,motion.value,count),immediate);}
+ function step(direction){goTo(Math.round(motion.target)+direction);}
  function wheel(event){if(!active||event.ctrlKey)return;event.preventDefault();const delta=(Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY)*(event.deltaMode===1?16:event.deltaMode===2?stage.clientHeight:1);motion=moveWheel(motion,delta);if(reducedMotion.matches)motion=dragMotion(motion,motion.target);wake();clearTimeout(snapTimer);snapTimer=setTimeout(()=>{motion=snapMotion(motion);wake();},140);}
  mount.addEventListener('wheel',wheel,{passive:false});
  stage.addEventListener('pointerdown',event=>{if(event.button!==0)return;pointer={id:event.pointerId,x:event.clientX,y:event.clientY,start:motion.value,moved:false};});
  const move=event=>{if(!pointer||pointer.id!==event.pointerId)return;const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;if(!pointer.moved&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){pointer=null;return;}if(Math.abs(dx)>6){pointer.moved=true;stage.setPointerCapture(event.pointerId);clearTimeout(snapTimer);motion=dragMotion(motion,pointer.start-dx/Math.max(100,stage.clientWidth*.34));draw();}};
  const up=event=>{if(!pointer||pointer.id!==event.pointerId)return;const dragged=pointer.moved;pointer=null;if(dragged){motion=snapMotion(motion);wake();suppressClick=true;setTimeout(()=>suppressClick=false,0);}};
  let suppressClick=false;stage.addEventListener('pointermove',move);stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',()=>{pointer=null;motion=snapMotion(motion);wake();});
- mount.addEventListener('click',event=>{if(suppressClick)return;const indexTrigger=event.target.closest('[data-project-index]');if(indexTrigger){onIndex?.(indexTrigger);return;}const card=event.target.closest('[data-index]');if(card){const index=Number(card.dataset.index);if(index===selected)onOpen(projects[index].id,card);else select(index);return;}const marker=event.target.closest('[data-marker]');if(marker){select(Number(marker.dataset.marker));return;}if(event.target.closest('[data-collection-prev]'))select(Math.round(motion.target)-1);if(event.target.closest('[data-collection-next]'))select(Math.round(motion.target)+1);if(event.target.closest('.collection-open'))onOpen(projects[selected].id,cards[selected]);});
- mount.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();select(Math.round(motion.target)+(event.key==='ArrowRight'?1:-1));stage.focus({preventScroll:true});}else if(event.key==='Enter'&&(event.target===stage||event.target.closest('.project-tape'))){event.preventDefault();const index=event.target.closest('.project-tape')?Number(event.target.closest('.project-tape').dataset.index):Math.round(motion.target);select(index,{immediate:true});onOpen(projects[index].id,cards[index]);}else if(event.key==='Home'){event.preventDefault();select(0);stage.focus({preventScroll:true});}else if(event.key==='End'){event.preventDefault();select(projects.length-1);stage.focus({preventScroll:true});}});
+ mount.addEventListener('click',event=>{if(suppressClick)return;const indexTrigger=event.target.closest('[data-project-index]');if(indexTrigger){onIndex?.(indexTrigger);return;}const card=event.target.closest('[data-index]');if(card){const index=Number(card.dataset.index);if(index===selected)onOpen(projects[index].id,card);else select(index);return;}const marker=event.target.closest('[data-marker]');if(marker){select(Number(marker.dataset.marker));return;}if(event.target.closest('[data-collection-prev]'))step(-1);if(event.target.closest('[data-collection-next]'))step(1);if(event.target.closest('.collection-open'))onOpen(projects[selected].id,cards[selected]);});
+ mount.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();step(event.key==='ArrowRight'?1:-1);stage.focus({preventScroll:true});}else if(event.key==='Enter'&&(event.target===stage||event.target.closest('.project-tape'))){event.preventDefault();const index=event.target.closest('.project-tape')?Number(event.target.closest('.project-tape').dataset.index):wrapIndex(Math.round(motion.target),count);select(index,{immediate:true});onOpen(projects[index].id,cards[index]);}else if(event.key==='Home'){event.preventDefault();select(0);stage.focus({preventScroll:true});}else if(event.key==='End'){event.preventDefault();select(projects.length-1);stage.focus({preventScroll:true});}});
  const observer=new ResizeObserver(()=>{measure();draw();});observer.observe(stage);const visibility=()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}else wake();};document.addEventListener('visibilitychange',visibility);
  measure();draw();return {select,setActive(value){active=value;if(value){measure();draw();wake();}else{if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(snapTimer);pointer=null;}},getSelected:()=>selected,getCard:index=>cards[index],getMotion:()=>({...motion}),dispose(){disposed=true;clearTimeout(snapTimer);if(raf)cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);}};
 }
