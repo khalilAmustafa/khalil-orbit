@@ -1,0 +1,57 @@
+name: Project loop regression
+on:
+  push:
+    branches: [audit/project-loop]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          git clone --depth 1 --branch fix/loop-projects https://github.com/khalilAmustafa/khalil-orbit.git .
+          test "$(git rev-parse HEAD)" = c9e677ac419e923fc6fac5fbb888f710050d5546
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Exercise loop boundaries
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/preview.log 2>&1 &
+          cat > loop-audit.mjs <<'JS'
+          import {chromium} from 'playwright-core';
+          import {existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const exe=['/usr/bin/google-chrome','/usr/bin/chromium','/opt/google/chrome/chrome'].find(existsSync);
+          const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+          try {
+           for(const viewport of [{width:1440,height:900},{width:384,height:832}]){
+            const page=await browser.newPage({viewport});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:4173');
+            await page.waitForFunction(()=>window.__personalChannel?.ready);
+            await page.evaluate(()=>document.fonts.ready);
+            const n=await page.locator('.project-tape').count();
+            const current=i=>page.waitForFunction(i=>window.__personalChannel.selectedIndex===i&&Math.abs(window.__personalChannel.motion.value-i)<.0001&&Math.abs(window.__personalChannel.motion.velocity)<.001,i);
+            const marker=async i=>{await page.locator('[data-marker="'+i+'"]').dispatchEvent('click');await current(i)};
+            const step=async(d,i)=>{await page.locator('[data-collection-'+d+']').dispatchEvent('click');await current(i)};
+            const sizes=()=>page.evaluate(()=>['.collection-stage','.collection-caption','.project-tape','#channel-screen'].map(s=>{const e=document.querySelector(s);return [e.offsetWidth,e.offsetHeight,e.offsetTop,e.offsetLeft]}));
+            await marker(n-1);const base=await sizes();
+            assert.equal(await page.locator('[data-collection-next]').isEnabled(),true);
+            await step('next',0);
+            assert.deepEqual(await sizes(),base);
+            assert.equal(await page.locator('[data-collection-prev]').isEnabled(),true);
+            await step('prev',n-1);
+            await page.locator('.collection-stage').focus();await page.keyboard.press('ArrowRight');await current(0);
+            await page.keyboard.press('ArrowLeft');await current(n-1);
+            await page.locator('.collection-stage').dispatchEvent('wheel',{deltaY:360,deltaMode:0});await current(0);
+            await page.locator('.collection-stage').dispatchEvent('wheel',{deltaY:-360,deltaMode:0});await current(n-1);
+            const box=await page.locator('.collection-stage').boundingBox();
+            const x=box.x+box.width*.65,y=box.y+box.height*.5,dx=box.width*.34;
+            await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-dx,y,{steps:8});await page.mouse.up();await current(0);
+            assert.deepEqual(await sizes(),base);assert.deepEqual(errors,[]);
+            console.log('PASS LOOP',JSON.stringify({viewport,n,buttons:true,keyboard:true,wheel:true,drag:true,layoutStable:true}));
+            await page.close();
+           }
+          }finally{await browser.close()}
+          JS
+          node loop-audit.mjs
