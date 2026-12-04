@@ -1,0 +1,137 @@
+
+/* Recruiter edition: preserve original CRT, carousel, and visual language. */
+.recruiter-heading{padding:16px 8px 12px;border-bottom:1px solid #91a07666}
+.recruiter-heading>span{font:10px var(--channel-mono);letter-spacing:.12em;color:var(--channel-secondary,#637750)}
+.recruiter-heading h1{font:400 clamp(32px,5vw,58px)/1 var(--channel-display);letter-spacing:-.045em;margin:9px 0;color:var(--channel-ink)}
+.recruiter-heading p{font:14px/1.5 var(--channel-body);margin:6px 0;color:var(--channel-ink);max-width:68ch}
+.recruiter-experience,.recruiter-competitions{padding:0 9px 22px;scrollbar-width:thin}
+.recruiter-atlas{height:clamp(340px,56vh,530px);min-height:340px;margin:12px 0;border-bottom:1px solid #91a07666;padding-bottom:10px}
+.recruiter-atlas .journey-map{border-radius:6px;border:1px solid #889a7340;background:radial-gradient(circle at 50% 50%,#dfe6d065,transparent 80%)}
+.recruiter-history,.recruiter-credentials{padding:12px 8px 22px}
+.recruiter-history h2,.recruiter-credentials h2{font:400 32px/1.1 var(--channel-display);letter-spacing:-.04em;margin:8px 0 20px}
+.recruiter-history article{display:grid;grid-template-columns:100px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid #91a07655}
+.recruiter-history .recruiter-period{font:11px/1.4 var(--channel-mono);padding-top:5px}
+.recruiter-history h3{font:400 24px/1.2 var(--channel-display);margin:0 0 5px}
+.recruiter-history small,.recruiter-history summary{font:10px/1.6 var(--channel-mono)}
+.recruiter-history p,.recruiter-credentials p{font:14px/1.5 var(--channel-body);margin:9px 0}
+.recruiter-history summary{cursor:pointer;min-height:32px;padding:8px 0}
+.recruiter-project-links{display:flex;gap:16px;flex-wrap:wrap}
+.recruiter-project-links a,.recruiter-credentials a{font:11px/1.5 var(--channel-mono);text-decoration:underline;min-height:36px;display:inline-flex;align-items:center}
+.competition-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.competition-ticket{position:relative;display:flex;flex-direction:column;min-width:0;min-height:210px;padding:15px 17px 12px;background:#e8e4ce;border:1px solid #9ba587;border-left:5px solid #7e8b65;color:#35432e;box-shadow:2px 3px 0 #475b3616;overflow:hidden}
+.competition-ticket[data-kind=award]{background:#e5ddbb;border-left-color:#8f7439}
+.competition-ticket[data-kind=finalist]{background:#dce3cd;border-left-color:#647f51}
+.ticket-top{display:flex;justify-content:space-between;gap:8px;font:9px var(--channel-mono);letter-spacing:.08em;border-bottom:1px dashed #8a987a;padding-bottom:11px}
+.ticket-stamp{align-self:flex-end;border:2px solid currentColor;border-radius:3px;padding:4px 7px;transform:rotate(-4deg);font:600 10px var(--channel-mono);margin:10px 0 4px;color:#536b43}
+[data-kind=award] .ticket-stamp{color:#866a36}
+.competition-ticket h2{font:400 clamp(20px,3.4vw,34px)/1.06 var(--channel-display);letter-spacing:-.04em;margin:2px 0 6px;overflow-wrap:anywhere}
+.ticket-event{font:10px/1.4 var(--channel-mono);color:#59664b}
+.competition-ticket p{font:13px/1.45 var(--channel-body);margin:10px 0 15px;flex:1}
+.competition-ticket footer{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed #8a987a;padding-top:9px;font:9px var(--channel-mono)}
+.ticket-barcode{display:block;width:54px;height:18px;background:repeating-linear-gradient(90deg,#526247 0 1px,transparent 1px 3px,#526247 3px 5px,transparent 5px 8px);opacity:.65}
+.competition-ticket footer a{min-height:32px;display:flex;align-items:center;text-decoration:underline}
+@media(max-width:650px){.recruiter-heading{padding:12px 1px}.recruiter-heading p{font-size:12px}.recruiter-experience,.recruiter-competitions{padding:0 3px 18px}.recruiter-atlas{height:520px;min-height:520px}.recruiter-history article{grid-template-columns:1fr;gap:5px}.competition-board{grid-template-columns:1fr;gap:12px}.competition-ticket{min-height:180px}.channel-nav nav{gap:6px}.channel-nav nav>a{font-size:10px;min-width:0}}
+
+.ticket-photo{margin:12px 0 0;padding:5px;background:#f1eddc;border:1px solid #8a987a;box-shadow:1px 2px 0 #52624730}.ticket-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#343d2d}.tape-bottom>span{font-size:clamp(7px,1vw,10px);line-height:1.1;white-space:normal}
+
+/* Readable recruiter edition: typography serves content, not decoration. */
+#channel-context[hidden]{display:none!important}
+.channel-nav nav{font:500 clamp(11px,1.25vw,14px)/1.2 var(--channel-body);gap:clamp(8px,2vw,24px)}
+.channel-footer{justify-content:center;gap:24px;font:500 12px var(--channel-body)}
+.collection-hint{justify-content:flex-end;height:36px}
+.collection-hint>[data-project-index]{font:500 12px var(--channel-body);min-height:36px}
+.collection-caption p{font:13px/1.4 var(--channel-body);max-width:420px}
+.collection-caption h1{font-size:20px}
+.tape-bottom>span{max-width:100%;font:600 clamp(9px,calc(var(--tape-width)*.055),14px)/1.15 var(--channel-body);letter-spacing:0}
+.case-top{justify-content:flex-end;font:600 13px/1.4 var(--channel-body)}
+.case-top>span:last-child{font-size:13px;max-width:100%}
+.case-heading>span{font:13px/1.4 var(--channel-body)}
+.case-meta span,.case-tools span,.case-next>span,.case-book figcaption{font-size:12px;line-height:1.45}
+.case-system-node p{font-size:13px;line-height:1.45}
+.journey-stop-text small,.journey-selected-city h2 small,.journey-selection>a{font:12px/1.4 var(--channel-body)}
+.journey-selection>p{font-size:14px}
+.recruiter-history .recruiter-period,.recruiter-history small,.recruiter-history summary,.recruiter-project-links a,.recruiter-credentials a{font:12px/1.5 var(--channel-body)}
+.ticket-top{justify-content:flex-end;font:12px var(--channel-body)}
+.ticket-stamp{font:700 13px/1.2 var(--channel-body)}
+.ticket-event,.competition-ticket footer{font:12px/1.4 var(--channel-body)}
+.competition-ticket p{font-size:14px}
+.competition-ticket footer{justify-content:flex-start}
+@media(max-width:650px){.channel-nav nav{font-size:11px;gap:5px}.channel-footer{font-size:12px;gap:18px}.collection-caption p{font-size:12px}.collection-caption h1{font-size:18px}.journey-selection>p{font-size:13px}.case-top>span:last-child{font-size:12px}}
+
+
+/* Original legacy.html cabinet owns all optics and physical controls. */
+body.simple-portfolio{background:#23251e;overflow:auto;height:auto;min-height:100svh}
+.simple-portfolio #tv{margin:auto}
+.simple-portfolio #screen-content{overflow:hidden;min-height:0}
+.simple-portfolio #channel-screen{position:relative;inset:auto;width:100%;height:100%;flex:1;min-height:0;border-radius:0;background:transparent;box-shadow:none;padding:0;isolation:auto}
+.simple-portfolio .screen-header{flex:none}
+.simple-portfolio .screen-header .channel-wordmark{font:inherit;letter-spacing:inherit}
+.simple-portfolio .screen-footer{flex:none}
+.simple-contact-links{white-space:nowrap;font-family:var(--font-mono)}
+.simple-contact-links a{text-decoration:underline}
+.simple-portfolio .collection-stage{min-height:65px}
+.simple-portfolio .collection-caption{min-height:0}
+.simple-portfolio .collection-caption p{font-size:12px}
+.simple-portfolio .controls .channel-button{color:#e1decb;font-family:var(--font-mono)}
+.simple-portfolio .controls .power{color:#cccdb7}
+@media(max-width:760px){.simple-portfolio #tv{height:100dvh;min-height:550px;grid-template-rows:minmax(340px,1fr) auto}.simple-portfolio .screen-assembly{min-height:0}.simple-portfolio .controls{grid-template-columns:85px 1fr}.simple-portfolio .channel-buttons{grid-template-columns:1fr}.simple-portfolio .channel-button:last-child{grid-column:auto}.simple-portfolio .screen-footer{gap:5px}.simple-portfolio .simple-contact-links{font-size:8px}.simple-portfolio .footer-signal-status{display:none}.simple-portfolio .recruiter-atlas{height:auto;min-height:0}.simple-portfolio .recruiter-atlas .channel-atlas,.simple-portfolio .recruiter-atlas .journey-shell{height:auto}.simple-portfolio .recruiter-atlas .journey-layout{display:flex;flex-direction:column}.simple-portfolio .recruiter-atlas .journey-map{height:250px;flex:none}.simple-portfolio .recruiter-atlas .journey-stops{height:auto;overflow:visible;flex:none}}
+
+
+/* Screen-first proportions. Keep original CRT assets, optics and controls. */
+.simple-portfolio #tv{
+  width:100%;height:100dvh;min-height:0;max-width:none;
+  grid-template-columns:minmax(0,1fr) clamp(120px,13vw,180px);
+  grid-template-rows:minmax(0,1fr);
+  padding:7px;gap:6px;
+}
+.simple-portfolio #tv>.screen-assembly{grid-column:1;grid-row:1;min-width:0;min-height:0;height:100%}
+.simple-portfolio #tv>.controls{
+  grid-column:2;grid-row:1;display:flex;flex-direction:column;
+  min-width:0;min-height:0;width:auto;height:100%;
+  padding:12px 9px;gap:12px;overflow:auto;
+}
+.simple-portfolio .dial-face{width:clamp(65px,7.5vw,108px);margin:5px auto}
+.simple-portfolio .dial-mark{font-size:10px;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(clamp(65px,7.5vw,108px) * -.47)) rotate(calc(var(--angle) * -1))}
+.simple-portfolio .channel-buttons{display:grid;grid-template-columns:1fr;gap:6px}
+.simple-portfolio .channel-button{height:40px;min-height:40px;font-size:10px;padding:0 6px;gap:5px}
+.simple-portfolio .channel-button:last-child{grid-column:auto}
+.simple-portfolio .bottom-controls{gap:6px}
+.simple-portfolio .speaker{margin-top:auto}
+.simple-portfolio .glass{inset:6% 4.8%}
+.simple-portfolio .phosphor{padding:2.3% 3.4%}
+@media(max-width:760px) and (orientation:portrait){
+  .simple-portfolio #tv{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) 76px;
+    height:100dvh;min-height:0;padding:4px;gap:4px;border-radius:15px;
+  }
+  .simple-portfolio #tv>.screen-assembly{grid-column:1;grid-row:1;min-height:0}
+  .simple-portfolio #tv>.controls{
+    grid-column:1;grid-row:2;display:grid;
+    grid-template-columns:40px minmax(0,1fr) 27px;
+    grid-template-rows:minmax(0,1fr);
+    align-items:center;padding:5px 7px;gap:6px;overflow:hidden;
+    border-radius:6px 6px 11px 11px;
+  }
+  .simple-portfolio .channel-control{grid-column:1;grid-row:1}
+  .simple-portfolio .channel-buttons{grid-column:2;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .simple-portfolio .channel-button{justify-content:center;height:44px;min-height:44px;padding:2px;font:600 10px/1.1 var(--channel-body);letter-spacing:0;gap:2px;white-space:normal}
+  .simple-portfolio .channel-button:last-child{grid-column:auto}
+  .simple-portfolio .channel-button>.number,.simple-portfolio .dial-marks,.simple-portfolio .dial-tip,.simple-portfolio .channel-control>.engraved,.simple-portfolio .speaker,.simple-portfolio .brand,.simple-portfolio .model,.simple-portfolio .sound-control,.simple-portfolio .power-control>.engraved{display:none}
+  .simple-portfolio .dial-face{width:40px;margin:0}
+  .simple-portfolio .bottom-controls{grid-column:3;grid-row:1;padding:0}
+  .simple-portfolio .power-control{gap:3px}
+  .simple-portfolio .power{width:25px;height:34px;min-height:34px}
+  .simple-portfolio .glass{inset:5% 5%;border-radius:10% / 5%}
+  .simple-portfolio .phosphor{padding:3.5% 3.2%}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .simple-portfolio #tv{grid-template-columns:minmax(0,1fr) 116px;grid-template-rows:minmax(0,1fr);padding:4px;gap:4px}
+  .simple-portfolio #tv>.controls{padding:6px;gap:5px}
+  .simple-portfolio .dial-face{width:58px;margin:3px auto}
+  .simple-portfolio .dial-mark{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-27px) rotate(calc(var(--angle) * -1))}
+  .simple-portfolio .channel-button{height:30px;min-height:30px;font-size:9px;padding:0 4px}
+  .simple-portfolio .speaker,.simple-portfolio .brand,.simple-portfolio .model,.simple-portfolio .dial-tip{display:none}
+  .simple-portfolio .glass{inset:5% 4%}
+  .simple-portfolio .phosphor{padding:1.7% 2.5%}
+}
