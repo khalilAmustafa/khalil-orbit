@@ -189,3 +189,7 @@ body.simple-portfolio{background:#23251e;overflow:auto;height:auto;min-height:10
 .simple-portfolio .collection-controls {width:100%;}
 .simple-portfolio .collection-markers {min-width:0;max-width:100%;flex:0 1 auto;justify-content:flex-start;}
 .simple-portfolio .collection-controls>button {flex-shrink:0;}
+
+/* Preserve the original framing of the two Sigma event photographs. */
+.competition-ticket[data-kind=finalist] .ticket-photo img{aspect-ratio:709/472;object-fit:contain;height:auto;}
+.ticket-photo-secondary{margin-top:7px;}
