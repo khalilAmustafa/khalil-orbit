@@ -135,3 +135,49 @@ body.simple-portfolio{background:#23251e;overflow:auto;height:auto;min-height:10
   .simple-portfolio .glass{inset:5% 4%}
   .simple-portfolio .phosphor{padding:1.7% 2.5%}
 }
+
+
+/* Stable collection geometry: captions have fixed line slots and never resize the stage. */
+.simple-portfolio #channel-collection {
+  display:grid;
+  grid-template-rows:36px minmax(0,1fr) auto 44px;
+  min-width:0; min-height:0;
+}
+.simple-portfolio .collection-stage {min-height:0;min-width:0;}
+.simple-portfolio .collection-hint,.simple-portfolio .collection-controls {height:100%;min-height:0;}
+.simple-portfolio .collection-caption {
+  display:grid; grid-template-rows:12px 44px 36px 36px;
+  align-items:center; justify-items:center;
+  gap:2px; padding:4px 0; min-width:0; min-height:0;
+}
+.simple-portfolio .collection-caption h1 {
+  margin:0; line-height:22px; width:100%; max-width:100%;
+  overflow:hidden; overflow-wrap:anywhere;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+}
+.simple-portfolio .collection-caption p {
+  margin:0; line-height:18px; max-width:min(100%,420px);
+  overflow:hidden; overflow-wrap:anywhere;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+}
+.simple-portfolio .collection-open {min-height:36px;height:36px;}
+@media(max-width:760px) and (orientation:portrait) {
+  .simple-portfolio #channel-collection {grid-template-rows:36px minmax(0,1fr) auto 44px;}
+  .simple-portfolio .collection-caption {grid-template-rows:12px 40px 51px 44px;gap:0;padding:3px 0;}
+  .simple-portfolio .collection-caption h1 {font-size:18px;line-height:20px;}
+  .simple-portfolio .collection-caption p {line-height:17px;max-width:100%;-webkit-line-clamp:3;}
+  .simple-portfolio .collection-open {height:44px;min-height:44px;}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .simple-portfolio #channel-collection {grid-template-rows:30px minmax(0,1fr) auto 34px;}
+  .simple-portfolio .collection-hint [data-project-index] {min-height:30px;}
+  .simple-portfolio .collection-caption {
+    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:12px 22px 30px;
+    column-gap:8px;row-gap:0;padding:0;justify-items:start;text-align:left;
+  }
+  .simple-portfolio .collection-number {grid-column:1;grid-row:1;}
+  .simple-portfolio .collection-caption h1 {grid-column:1;grid-row:2;font-size:15px;line-height:22px;-webkit-line-clamp:1;}
+  .simple-portfolio .collection-caption p {grid-column:1;grid-row:3;font-size:11px;line-height:15px;max-width:100%;-webkit-line-clamp:2;}
+  .simple-portfolio .collection-open {grid-column:2;grid-row:1/span 3;}
+  .simple-portfolio .collection-controls>button,.simple-portfolio .collection-markers>button {min-height:32px;height:32px;}
+}
