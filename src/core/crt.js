@@ -75,7 +75,7 @@ function ensureBarrelMapMounted() {
   }
 }
 
-export function createCrtController({ tvElement, onToggleSound }) {
+export function createCrtController({ tvElement, onToggleSound, defaultPreset = 'authentic', storageKey, prewarm = true }) {
   let currentPreset = 'authentic';
 
   function updateCrtScale() {
@@ -95,7 +95,7 @@ export function createCrtController({ tvElement, onToggleSound }) {
     }
 
     if (save) {
-      saveCrtPresetPreference(normalized);
+      saveCrtPresetPreference(normalized, storageKey);
     }
 
     tvElement.classList.remove('tv-crt-authentic', 'tv-crt-performance', 'tv-crt-off');
@@ -119,11 +119,11 @@ export function createCrtController({ tvElement, onToggleSound }) {
   }
 
   function init() {
-    const initialPreset = resolveInitialCrtPreset(window.location.search);
+    const initialPreset = resolveInitialCrtPreset(window.location.search, { defaultPreset, storageKey });
     applyPreset(initialPreset, false);
 
     // If starting in performance/off, pre-warm barrel map idly only if user might toggle later
-    if (initialPreset !== 'authentic' && typeof window.requestIdleCallback === 'function') {
+    if (prewarm && initialPreset !== 'authentic' && typeof window.requestIdleCallback === 'function') {
       window.requestIdleCallback(() => {
         try {
           generateCrtBarrelMap();
