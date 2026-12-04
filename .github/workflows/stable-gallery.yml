@@ -11,8 +11,8 @@ jobs:
     steps:
       - name: Fetch exact candidate
         run: |
-          git clone --depth 1 --branch fix/stable-gallery-layout https://github.com/khalilAmustafa/khalil-orbit.git .
-          test "$(git rev-parse HEAD)" = "fb8f8fb0d19e44c8a8abfade0ebdea6cb39bd9a2"
+          git clone --depth 1 --branch main https://github.com/khalilAmustafa/khalil-orbit.git .
+          test "$(git rev-parse HEAD)" = "05cdf6b2da1f0fda31324ab60a2dcba78e511f25"
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Test every project at four viewport sizes
@@ -35,7 +35,7 @@ jobs:
               await page.waitForTimeout(200);
               assert.equal(await page.locator('#crt-preset-label').textContent(),'PERFORMANCE');
               const sizes=()=>page.evaluate(()=>{const sel=s=>document.querySelector(s),rect=s=>{const e=sel(s);return [e.offsetWidth,e.offsetHeight,e.offsetLeft,e.offsetTop]};return {screen:rect('#channel-screen'),stage:rect('.collection-stage'),caption:rect('.collection-caption'),card:rect('.project-tape'),controls:rect('.collection-controls'),tapeWidth:getComputedStyle(sel('#channel-collection')).getPropertyValue('--tape-width')}});
-              const baseline=await sizes(),count=await page.locator('.project-tape').count();assert.ok(baseline.stage[1]>0);assert.ok(baseline.card[0]>0);
+              const baseline=await sizes(),count=await page.locator('.project-tape').count();assert.ok(baseline.stage[1]>0);assert.ok(baseline.card[0]>0);assert.equal(baseline.stage[0],baseline.screen[0],'gallery width overflows physical CRT');assert.equal(baseline.caption[0],baseline.screen[0]);assert.equal(baseline.controls[0],baseline.screen[0]);
               await page.evaluate(()=>{window.geometryChanges=[];const els=['#channel-screen','.collection-stage','.collection-caption','.project-tape','.collection-controls'].map(s=>document.querySelector(s));const signature=()=>els.map(e=>[e.offsetWidth,e.offsetHeight,e.offsetLeft,e.offsetTop].join(',')).join('|');const before=signature();window.layoutAudit=setInterval(()=>{const after=signature();if(after!==before)window.geometryChanges.push(after)},16)});
               for(let i=0;i<count;i++){
                 await page.locator('[data-marker="'+i+'"]').dispatchEvent('click');
