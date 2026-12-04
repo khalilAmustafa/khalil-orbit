@@ -1,0 +1,35 @@
+name: Import reviewed portfolio V2
+on:
+  push:
+    branches: [retro-v2-import]
+    paths: ['.github/workflows/import-portfolio-v2.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Transfer exact reviewed Git tree to staging branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --quiet "$RUNNER_TEMP/portfolio-import"
+          cd "$RUNNER_TEMP/portfolio-import"
+          git remote add origin https://github.com/khalilAmustafa/khalil-orbit.git
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin refs/heads/main
+          old="$(git rev-parse FETCH_HEAD)"
+          test "$old" = "3757f87331d83492f5af756005733307fa4c5917"
+          git fetch --no-tags --depth=1 https://github.com/khalilAmustafa/retro-portofolio.git refs/heads/portfolio-recruiter-v2
+          source="$(git rev-parse FETCH_HEAD)"
+          test "$source" = "4859c98af7168bcbc3dcbd06db016e03064039c0"
+          tree="$(git rev-parse "$source^{tree}")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          imported="$(git commit-tree "$tree" -p "$old" -m "Import reviewed retro portfolio V2")"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin "$imported:refs/heads/retro-v2-staged"
+          printf 'Imported commit: %s\nSource tree: %s\n' "$imported" "$tree"
