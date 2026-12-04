@@ -38,7 +38,7 @@ document.body.innerHTML=`<svg width="0" height="0" style="position:absolute;left
     </defs>
   </svg>
 
-  <main class="television tv-crt-authentic" id="tv" aria-label="Interactive television portfolio">
+  <main class="television tv-crt-performance" id="tv" aria-label="Interactive television portfolio">
     <section class="screen-assembly" aria-label="Television screen">
       <div class="glass" id="glass">
         <div class="phosphor" id="phosphor">
@@ -65,7 +65,7 @@ document.body.innerHTML=`<svg width="0" height="0" style="position:absolute;left
               <span class="hint" id="footer-static-hint">TURN DIAL · KEYS 1–3 · / SEARCH</span><span class="simple-contact-links"><a href="${catalog.contact.links.find(l=>l.id==='github').href}" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="${catalog.contact.links.find(l=>l.id==='linkedin').href}" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="mailto:${catalog.contact.email.address}">Email</a></span>
               <div class="screen-footer-actions">
                 <button type="button" id="footer-sound-toggle" class="crt-preset-btn footer-sfx-btn" aria-pressed="false" title="Toggle interactive retro UI sound effects">SFX: <span id="footer-sound-label">OFF</span></button>
-                <button type="button" id="crt-preset-toggle" class="crt-preset-btn" title="Toggle CRT rendering preset: Authentic / Performance / Off">CRT: <span id="crt-preset-label">AUTHENTIC</span></button>
+                <button type="button" id="crt-preset-toggle" class="crt-preset-btn" title="Toggle CRT rendering preset: Authentic / Performance / Off">CRT: <span id="crt-preset-label">PERFORMANCE</span></button>
                 <button type="button" id="blank-toggle" aria-pressed="false">BLANK SCREEN</button>
               </div>
             </footer>
@@ -139,7 +139,7 @@ const sound=createSoundController();
 let gallery,projectIndex,page=null,view='work',projectId=null,selectedIndex=0,transition=null,ghost=null,disposed=false,ready=false,routeVersion=0,appliedHash=null,currentSection=null;
 const tv=createTvController({sound,channels:channelIds.map((slug,index)=>({slug,index,label:slug[0].toUpperCase()+slug.slice(1)})),onSelectChannel:index=>{index=Math.max(0,Math.min(channelIds.length-1,index));const target=channelIds[index];if(target===channelForView()&&view!=='case')return;navigate(target==='projects'?'#work':'#'+target);tv.triggerTuningEffect();}});
 tv.init();
-const crt=createCrtController({tvElement:document.querySelector('#tv'),onToggleSound:()=>sound.clickSound()});crt.init();
+const crt=createCrtController({tvElement:document.querySelector('#tv'),onToggleSound:()=>sound.clickSound(),defaultPreset:'performance',storageKey:'khalil_crt_preset_v2',prewarm:false});crt.init();
 document.querySelector('#power').addEventListener('click',()=>gallery?.setActive(tv.isPowered()&&view==='work'));
 document.querySelector('#blank-toggle').addEventListener('click',()=>gallery?.setActive(tv.isPowered()&&!document.querySelector('#tv').classList.contains('is-blank')&&view==='work'));
 document.querySelector('#cmd-tuner-trigger').addEventListener('click',event=>{if(view!=='work')navigate('#work',{immediate:true});projectIndex?.open(event.currentTarget);});
