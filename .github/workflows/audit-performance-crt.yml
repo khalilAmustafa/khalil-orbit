@@ -9,7 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@11bd719aebe0925f3e46dbd40b26be5cd458c193
+      - name: Fetch public production source
+        run: |
+          git clone --depth 1 --branch main https://github.com/khalilAmustafa/khalil-orbit.git .
+          test "$(git rev-parse HEAD)" = "37572bb29f77c8c84eeb616c41981bbb3bb9e09e"
       - run: npm ci --no-audit --no-fund
       - name: Profile live production in Chromium
         shell: bash
