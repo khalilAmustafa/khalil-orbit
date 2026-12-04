@@ -27,7 +27,12 @@ jobs:
           git fetch --no-tags --depth=1 https://github.com/khalilAmustafa/retro-portofolio.git refs/heads/portfolio-recruiter-v2
           source="$(git rev-parse FETCH_HEAD)"
           test "$source" = "4859c98af7168bcbc3dcbd06db016e03064039c0"
-          tree="$(git rev-parse "$source^{tree}")"
+          git read-tree "$source"
+          git rm -r --cached --ignore-unmatch .github/workflows
+          git ls-tree -r "$old" -- .github/workflows | git update-index --index-info
+          tree="$(git write-tree)"
+          git diff --exit-code "$source" "$tree" -- . ':!.github/workflows'
+          git diff --exit-code "$old" "$tree" -- .github/workflows
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           imported="$(git commit-tree "$tree" -p "$old" -m "Import reviewed retro portfolio V2")"
