@@ -8,8 +8,8 @@ export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function resolveInitialCrtPreset(searchString = '') {
-  let preset = 'authentic';
+export function resolveInitialCrtPreset(searchString = '', { defaultPreset = 'authentic', storageKey = STORAGE_KEY } = {}) {
+  let preset = defaultPreset;
 
   try {
     const urlParam = new URLSearchParams(searchString).get('preset');
@@ -22,7 +22,7 @@ export function resolveInitialCrtPreset(searchString = '') {
 
   try {
     if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(storageKey);
       if (stored && CRT_PRESETS.includes(stored)) {
         preset = stored;
       }
@@ -38,11 +38,11 @@ export function resolveInitialCrtPreset(searchString = '') {
   return preset;
 }
 
-export function saveCrtPresetPreference(preset) {
+export function saveCrtPresetPreference(preset, storageKey = STORAGE_KEY) {
   if (!CRT_PRESETS.includes(preset)) return;
   try {
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY, preset);
+      localStorage.setItem(storageKey, preset);
     }
   } catch {
     // Ignore storage privacy restrictions
