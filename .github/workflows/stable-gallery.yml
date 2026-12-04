@@ -1,0 +1,58 @@
+name: Stable gallery layout regression
+on:
+  push:
+    branches: [audit/stable-gallery]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch exact candidate
+        run: |
+          git clone --depth 1 --branch fix/stable-gallery-layout https://github.com/khalilAmustafa/khalil-orbit.git .
+          test "$(git rev-parse HEAD)" = "fb8f8fb0d19e44c8a8abfade0ebdea6cb39bd9a2"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Test every project at four viewport sizes
+        shell: bash
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/portfolio-preview.log 2>&1 &
+          cat > stable-audit.mjs <<'JS'
+          import {chromium} from 'playwright-core';
+          import {existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const exe=['/usr/bin/google-chrome','/usr/bin/chromium','/opt/google/chrome/chrome'].find(existsSync);
+          const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+          try {
+            for(const [w,h] of [[1440,900],[384,832],[320,568],[832,384]]){
+              const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:w<1000?2.8:1,hasTouch:w<1000,isMobile:w<1000});
+              const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>window.__personalChannel?.ready);
+              await page.evaluate(()=>document.fonts.ready);
+              await page.waitForTimeout(200);
+              assert.equal(await page.locator('#crt-preset-label').textContent(),'PERFORMANCE');
+              const sizes=()=>page.evaluate(()=>{const sel=s=>document.querySelector(s),rect=s=>{const e=sel(s);return [e.offsetWidth,e.offsetHeight,e.offsetLeft,e.offsetTop]};return {screen:rect('#channel-screen'),stage:rect('.collection-stage'),caption:rect('.collection-caption'),card:rect('.project-tape'),controls:rect('.collection-controls'),tapeWidth:getComputedStyle(sel('#channel-collection')).getPropertyValue('--tape-width')}});
+              const baseline=await sizes(),count=await page.locator('.project-tape').count();assert.ok(baseline.stage[1]>0);assert.ok(baseline.card[0]>0);
+              await page.evaluate(()=>{window.geometryChanges=[];const els=['#channel-screen','.collection-stage','.collection-caption','.project-tape','.collection-controls'].map(s=>document.querySelector(s));const signature=()=>els.map(e=>[e.offsetWidth,e.offsetHeight,e.offsetLeft,e.offsetTop].join(',')).join('|');const before=signature();window.layoutAudit=setInterval(()=>{const after=signature();if(after!==before)window.geometryChanges.push(after)},16)});
+              for(let i=0;i<count;i++){
+                await page.locator('[data-marker="'+i+'"]').dispatchEvent('click');
+                await page.waitForFunction(i=>Math.abs(window.__personalChannel.motion.value-i)<.001,i);
+                assert.deepEqual(await sizes(),baseline,'layout changed on project '+i+' at '+w+'x'+h);
+              }
+              const stage=await page.locator('.collection-stage').boundingBox();
+              await page.mouse.move(stage.x+stage.width/2,stage.y+stage.height/2);
+              await page.mouse.wheel(0,-800);await page.waitForTimeout(900);
+              await page.mouse.wheel(0,600);await page.waitForTimeout(900);
+              assert.deepEqual(await sizes(),baseline);
+              const changes=await page.evaluate(()=>{clearInterval(window.layoutAudit);return window.geometryChanges});
+              assert.equal(changes.length,0,'geometry shifted during animation');
+              assert.deepEqual(errors,[]);
+              console.log('PASS',JSON.stringify({viewport:w+'x'+h,projects:count,baseline,layoutChanges:changes.length,errors}));
+              await ctx.close();
+            }
+          } finally {await browser.close()}
+          JS
+          node stable-audit.mjs
